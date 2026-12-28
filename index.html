@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Арены · Практикум по химии</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#183632;font:15px 'Segoe UI',sans-serif}main,header{width:min(1060px,94%);margin:auto}header,.line,.controls,.tools,button,summary{display:flex;align-items:center;gap:12px}header{padding:24px 0;font-weight:650;font-size:18px}header svg{background:#096552;border-radius:12px;padding:6px}small,.muted,label{color:#56716b;font-size:14px}.push{margin-left:auto}button,select{cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;background:white;color:#165c50;border:1px solid #cddcd7;border-radius:10px;padding:11px 15px;justify-content:center}button:hover,select:hover{background:#e8f4ef;border-color:#76a498}.hero{background:#104d43;color:white;border-radius:22px;padding:30px 34px;position:relative;overflow:hidden}.hero svg{position:absolute;right:2%;top:-20px;opacity:.38}.hero div{position:relative}h1{font-size:44px;margin:6px 0;font-weight:600}.hero p{margin:0;color:#d9ebe5;font-size:16px}.tag{color:#a7e7c7;font-weight:600;letter-spacing:2px;font-size:12px}.controls{margin:20px 0;align-items:end;flex-wrap:wrap}label{display:grid;gap:6px;font-weight:500}select{height:44px;min-width:105px}#new{background:#08775e;color:white;border:0;height:44px;padding:0 22px}#new:hover{background:#045444}article{background:white;border:1px solid #dce5e2;border-radius:18px;padding:0 30px;margin-bottom:35px}.line{flex-wrap:wrap;padding:22px 0}.tools{flex-wrap:wrap}h2{font-size:21px;margin:0 0 4px}.task{border-top:1px solid #e3ebe8}.num{background:#e7f5ef;color:#116650;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:600;flex:none}summary{cursor:pointer;list-style:none;padding:9px 0}summary::-webkit-details-marker{display:none}.eq{overflow:auto;flex:1;color:#172f30}.eq svg{display:block}.answer svg{display:block}.blank{flex:1;border-bottom:1px dashed #adc7bf;height:24px;min-width:60px}.show{color:#08775e;font-size:14px;font-weight:600;white-space:nowrap;padding:10px}.show:after{content:'Ответ  ﹀'}[open] .show:after{content:'Скрыть  ︿'}.answer{background:#eff8f4;border-radius:12px;padding:10px 16px;margin:0 0 16px 44px;overflow:auto}.answer p{margin:5px 0;color:#285d52}.paper{display:none}
+@media(max-width:740px){.hero{padding:22px}.hero svg{right:-170px}article{padding:0 12px}.controls label:first-child{flex:1}#new{flex:auto}.tools{margin:0}.blank{display:none}summary{gap:4px;flex-wrap:wrap}.show{margin-left:auto;padding:2px}.eq{flex-basis:calc(100% - 38px)}.eq svg,.answer svg{height:94px;width:auto}.answer{margin-left:0}header small{display:none}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white;color:black}header,.hero,.controls,.tools,.show,.muted{display:none}main{width:100%}article{padding:0;border:0;margin:0}.line{padding:0 0 6px}.paper{display:block;font-size:14px;margin:8px 0}summary{padding:0}.eq,.answer{overflow:visible}.eq svg{height:18mm;width:auto}.task{break-inside:avoid}.num{font-size:13px;width:22px}.answer{padding:0;margin:0 0 5px 32px}.answer svg{max-width:100%;height:25mm;width:auto}.answer p{font-size:12px}.keys summary .eq,.keys .blank{display:none}.keys summary{float:left}.keys .answer{break-inside:avoid}}
+</style>
+<header><svg width="40" height="40" viewBox="-25 -25 50 50" fill="none" stroke="white" stroke-width="3"><path d="M0 -21 18 -10V10L0 21 -18 10V-10Z"/><circle r="11"/></svg>Практикум по химии<small class="push">Органическая химия · 10 класс</small></header>
+<main><section class="hero"><svg width="330" height="240" viewBox="0 0 330 240" fill="none" stroke="#a8f4cd" stroke-width="2"><g id="hex"><path d="M120 32 190 72V152L120 192 50 152V72Z"/><circle cx="120" cy="112" r="44"/></g><use href="#hex" x="140" y="80"/><path d="M190 72 260 32V-20M50 152 0 181M260 32 330 72"/><g fill="#b9ffda"><circle cx="260" cy="32" r="7"/><circle cx="50" cy="152" r="6"/><circle cx="190" cy="152" r="6"/></g></svg><div><span class="tag">ГЕНЕРАТОР ЗАДАНИЙ</span><h1>Арены</h1><p>Допишите уравнения реакций и расставьте коэффициенты.</p></div></section>
+<section class="controls"><label>Тип реакции<select id="type"><option>Все типы реакций</option><option>Замещение в кольце</option><option>Боковая цепь</option><option>Окисление</option><option>Алкилирование</option><option>Гидрирование</option><option>Получение аренов</option></select></label><label>Заданий<select id="count"><option>4</option><option>6</option><option>8</option><option>10</option><option selected>12</option></select></label><button class="push" id="new"><span style="font-size:21px">⟳</span> Новый вариант</button></section>
+<article><div class="line"><div><h2 id="title"></h2><span class="muted" id="status"></span><div class="paper" id="instruction"></div></div><div class="tools push"><button id="all"></button><button onclick="printSheet(false)">Печать заданий</button><button onclick="printSheet(true)">Печать ответов</button></div></div><div id="list"></div></article></main>
+<script>
+const $=id=>document.getElementById(id), sub=s=>s.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
+// Coordinates are in SVG units. Each label is anchored by the bonded atom.
+function draw(parts){
+let x=4,out=''
+const line=(a,b,c,d)=>out+='<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="currentColor" stroke-width="1.7"/>'
+function label(str,left,y,size=18,plain=false,paint=true){
+ let start=left
+ for(let char of str){
+  const down=!plain && /[0-9]/.test(char), up=char==='⁺'
+  const font=down||up?size*.72:size
+  const w=font*({C:.722,H:.722,N:.722,O:.778,K:.667,M:.833,S:.667,F:.611,B:.667,A:.667,P:.667,I:.278,l:.222,i:.222,r:.333,t:.278,'(':.333,')':.333,' ':.29,',':.28,'°':.4,'–':.8,'=':.8,'≡':.8,'+':.59,'⁺':.59}[char]??.556)
+  if(paint){
+   if('–=≡'.includes(char)){
+    const offsets=char==='–'?[0]:char==='='?[-2,2]:[-3.5,0,3.5]
+    for(const dy of offsets)line(left+1,y+dy,left+w-1,y+dy)
+   }else out+='<text x="'+(left+w/2)+'" y="'+(y+.35*size+(down?4:up?-7:0))+'" font-size="'+font+'" text-anchor="middle">'+(up?'+':char)+'</text>'
+  }
+  left+=w
+ }
+ return left-start
+}
+const width=(s,size)=>label(s,0,0,size,false,false)
+const chain=s=>s.replace(/(CH[23]|CH\(Cl\)|CH\(Br\))(?=CH|Cl|Br)/g,'$1–')
+const reverse={CH3:'H3C',CH2CH3:'H3C–H2C',CH2CH2CH3:'H3C–H2C–H2C','CH(CH3)2':'(H3C)2HC',COOH:'HOOC',NO2:'O2N',CH2Cl:'Cl–H2C',CH2Br:'Br–H2C',Cl:'Cl',Br:'Br'}
+for(const s of parts){
+ if(typeof s==='string'){
+  const coef=/^\d+$/.test(s)
+  x+=label(chain(s),x,50,18,coef)+(coef?3:10)
+ }else if(s.arrow!==undefined){
+  const c=s.arrow.replace('H+','H⁺'),w=Math.max(74,width(c,15)+12)
+  label(c,x+(w-width(c,15))/2,32,15)
+  line(x,50,x+w-5,50)
+  out+='<path d="M'+(x+w)+' 50l-10 -4 2 4 -2 4Z" fill="currentColor"/>'
+  x+=w+10
+ }else{
+  const [r,t,pos,sat]=s, R=21, h=R*Math.sqrt(3)/2
+  const left=t&&pos===4?reverse[t]:''
+  const cx=x+(left?width(left,16)+h+18:h+1)
+  let right=cx+h
+  out+='<polygon points="'+Array.from({length:6},(_,i)=>[cx+R*Math.sin(i*Math.PI/3),50-R*Math.cos(i*Math.PI/3)].join(',')).join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.9"/>'
+  if(!sat)out+='<circle cx="'+cx+'" cy="50" r="11.7" stroke="currentColor" stroke-width="1.65" fill="none"/>'
+  function branch(str,site){
+   const angle=site*Math.PI/3,dx=Math.sin(angle),dy=-Math.cos(angle)
+   line(cx+R*dx,50+R*dy,cx+39*dx,50+39*dy)
+   const text=site===4?left:chain(str)
+   const start=site===4?x:cx+48*dx-width(text[0],16)/2
+   const end=start+label(text,start,50+(site===3?49:48)*dy,16)
+   right=Math.max(right,end)
+  }
+  if(r)branch(r,1)
+  if(t)branch(t,pos)
+  x=right+11
+ }
+}
+return '<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="112" viewBox="0 0 '+x+' 112" font-family="Arial, sans-serif" fill="currentColor">'+out+'</svg>'
+}
+const pool=[],M='CH3',E='CH2CH3',P='CH2CH2CH3',I='CH(CH3)2',B=[]
+function add(g,l,c,r,n,coef=l){pool.push({g,l:[...l,{arrow:c}],a:[...coef,{arrow:c},...r],n})}
+for(let r of ['',M,E,P,I]){
+for(let [f,c,t,b] of [['Cl2','FeCl3','Cl','HCl'],['Br2','FeBr3','Br','HBr'],['HNO3','H2SO4','NO2','H2O']]){
+add(1,[[r],'+',f],c,[r?[r,t,4]:[t],'+',b],r?'Показан пара-изомер. Алкильная группа направляет замещение в орто- и пара-положения.':'Атом водорода в бензольном кольце замещается на '+sub(t)+'.')}
+if(r)for(let h of ['Cl','Br']){
+let prod=r===M?'CH2'+h:r===I?'C('+h+')(CH3)2':'CH('+h+')'+r.slice(3)
+add(2,[[r],'+',h+'2'],'hν',[[prod],'+','H'+h],'При освещении замещение рассматриваем у ближайшего к кольцу атома углерода.')}
+add(5,[[r],'+','H2'],'Ni, t°, p',[[r,'',0,true]],'Три молекулы водорода насыщают бензольное кольцо.',[[r],'+','3','H2'])
+}
+for(let p of [2,3,4]){
+let a=[M,M,p]
+add(5,[a,'+','H2'],'Ni, t°, p',[[...a,true]],'Образуется диметилциклогексан. Стереоизомеры не различаем.',[a,'+','3','H2'])
+for(let h of ['Cl','Br'])add(2,[a,'+',h+'2'],'hν',[[M,'CH2'+h,p],'+','H'+h],'Обе метильные группы равноценны. Рассматриваем монозамещение.')
+}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function terms(pairs){return pairs.filter(([k])=>k).flatMap(([k,f],i)=>[...(i?['+']:[]),...(k===1?[]:[String(k)]),f])}
+for(let [a,m,d] of [[[M],1,0],[[E],1,1],[[P],1,2],[[I],1,2],...([2,3,4].map(p=>[[M,M,p],2,0]))]){
+for(let perm of [true,false]){
+let ox=perm?'KMnO4':'K2Cr2O7',e=6*(m+d),z=perm?10:6,k=z/gcd(e,z),q=k*e/(perm?5:6),u=perm?q/2:q,v=perm?3*u:4*u
+add(3,[a,'+',ox,'+','H2SO4'],'t°',terms([[k,m===1?['COOH']:['COOH','COOH',a[2]]],[k*d,'CO2'],[u,'K2SO4'],[perm?q:u,perm?'MnSO4':'Cr2(SO4)3'],[v+k*(m+d),'H2O']]),'Каждая боковая цепь превращается в карбоксильную группу.'+(d?' Остальные атомы углерода цепи переходят в CO₂.':''),terms([[k,a],[q,ox],[v,'H2SO4']]))
+}}
+for(let r of ['',M,E])for(let [f,c,t,b] of [['CH3Cl','AlCl3',M,'HCl'],['CH3Br','AlBr3',M,'HBr'],['CH3CH2Cl','AlCl3',E,'HCl'],['CH3CH2Br','AlBr3',E,'HBr'],['CH2=CH2','H+, t°',E,''],['CH3–CH=CH2','H+, t°',I,'']]){
+add(4,[[r],'+',f],c,[r?[r,t,4]:[t],...(b?['+',b]:[])],'Алкилирование кольца.'+(r?' Показан пара-изомер.':'')+(t===I?' Присоединяется изопропильная группа.':''))}
+for(let metal of ['Na','K'])for(let a of ['',M,E,P,I]){
+add(6,[[ 'COO'+metal,a,4],'+',metal+'OH'],'CaO, t°',[[a],'+',metal+'2CO3'],'При декарбоксилировании группа –COO'+metal+' замещается на водород.')}
+add(6,['HC≡CH'],'C, t°',[B],'Три молекулы ацетилена образуют бензол.',['3','HC≡CH'])
+for(let r of ['',M,E])add(6,[[r,'',0,true]],'Pt, t°',[[r],'+','3','H2'],'Дегидрирование шестичленного цикла даёт ароматическое кольцо.')
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let id=0,rows=[]
+const rule='Уравняйте реакции. При замещении вводите одну группу. Для орто- и пара-изомеров запишите пара-изомер. При hν замените один атом H у ближайшего к кольцу атома углерода.'
+function generate(){
+let g=$('type').selectedIndex,groups=shuffle([1,2,3,4,5,6].filter(i=>!g||i===g).map(i=>shuffle(pool.filter(t=>t.g===i))))
+for(let o of $('count').options)o.disabled=+o.value>groups.flat().length
+if($('count').selectedOptions[0].disabled)$('count').value=[...$('count').options].filter(o=>!o.disabled).pop().value
+let tasks=[]
+while(tasks.length<+$('count').value)for(let group of groups)if(group.length&&tasks.length<+$('count').value)tasks.push(group.pop())
+$('title').textContent='Арены · Вариант '+(++id)
+$('list').innerHTML='<p style="line-height:1.55" class="muted">'+rule+'</p>'+shuffle(tasks).map((t,i)=>'<details class="task"><summary><span class="num">'+(i+1)+'</span><div class="eq">'+draw(t.l)+'</div><div class="blank"></div><span class="show"></span></summary><div class="answer">'+draw(t.a)+'<p>'+t.n+'</p></div></details>').join('')
+rows=[...document.querySelectorAll('details')];rows.forEach(r=>r.ontoggle=update);update()
+}
+function update(){let n=rows.filter(r=>r.open).length;$('status').textContent='Открыто ответов '+n+' из '+rows.length;$('all').textContent=n===rows.length?'Скрыть ответы':'Все ответы'}
+$('all').onclick=()=>{let open=rows.some(r=>!r.open);rows.forEach(r=>r.open=open);update()}
+let saved
+function prepare(keys){if(saved)return;saved=rows.map(r=>r.open);rows.forEach(r=>r.open=keys);document.body.classList.toggle('keys',keys);$('instruction').textContent=keys?'Ответы и пояснения':'Имя _________________________   Дата __________   '+rule}
+function printSheet(keys){prepare(keys);window.print()}
+window.onbeforeprint=()=>prepare(false)
+window.onafterprint=()=>{if(saved)rows.forEach((r,i)=>r.open=saved[i]);saved=null;document.body.classList.remove('keys');update()}
+$('new').onclick=$('type').onchange=$('count').onchange=generate
+generate()
+</script></html>
