@@ -93,10 +93,13 @@ dialog{background:white;margin:auto;width:min(94vw,600px)}dialog::backdrop{backg
  .variant .tip,.variant .student,.variant .keyLabel{break-after:avoid-page}
 }
 .pdfBar{border-top:1px solid #d5e6e1;padding-top:14px;display:grid;grid-template-columns:3fr 3fr 4fr 4fr;align-items:stretch}
-.pdfBar button{min-width:0;padding:11px 6px}.pdfBar button[id]{background:#106751;color:white}.pdfBar button[id]:hover{background:#084c3c}
+.pdfBar button{min-width:0;padding:11px 6px}.pdfBar button{background:#106751;color:white}.pdfBar button:hover{background:#084c3c}
 #pdfStatus{grid-column:1/-1}#pdfStatus:empty{display:none}
 @media screen and (max-width:740px){.pdfBar{grid-template-columns:1fr 1fr}}
 @media print{.pdfBar{display:none!important}}
+#editor .ownChoice{display:flex;gap:10px;align-items:center;padding:12px;background:#edf7f2;border-radius:10px;color:#105947;cursor:pointer}
+#ownQuestion{accent-color:#106751;width:18px;height:18px}
+.item.custom .eq{flex:1;line-height:1.5;overflow-wrap:anywhere}
 </style>
 <header><svg width="40" height="40" viewBox="-25 -25 50 50" fill="none" stroke="white" stroke-width="3"><path d="M0 -21 18 -10V10L0 21 -18 10V-10Z"/><circle r="11"/></svg>Практикум по химии<small class="push">10–11 классы · 84 параграфа</small></header>
 <main><section class="hero"><svg width="330" height="240" viewBox="0 0 330 240" fill="none" stroke="#a8f4cd" stroke-width="2"><g id="hex"><path d="M120 32 190 72V152L120 192 50 152V72Z"/><circle cx="120" cy="112" r="44"/></g><use href="#hex" x="140" y="80"/><path d="M190 72 260 32V-20M50 152 0 181M260 32 330 72"/><g fill="#b9ffda"><circle cx="260" cy="32" r="7"/><circle cx="50" cy="152" r="6"/><circle cx="190" cy="152" r="6"/></g></svg><div><span class="tag">ПРАКТИКУМ · 10–11 КЛАССЫ</span><h1>Органическая химия</h1><p>От углеводородов до белков и нуклеиновых кислот.</p></div></section>
@@ -109,7 +112,7 @@ dialog{background:white;margin:auto;width:min(94vw,600px)}dialog::backdrop{backg
 <div class="bar"><button id="editMode" aria-pressed="false">Редактировать</button><button id="setup" aria-expanded="false">Шапка</button><select id="target" aria-label="Что печатать или сохранять"><option value="all">Все варианты</option><option value="one">Текущий вариант</option></select></div>
 <div class="bar pdfBar"><button onclick="printSheet(false)">Печать заданий</button><button onclick="printSheet(true)">Печать ответов</button><button id="pdfTasks">Сохранить задания в PDF</button><button id="pdfKeys">Сохранить ответы в PDF</button><small id="pdfStatus" role="status"></small></div>
 <div id="settings" hidden><label>Заголовок<input id="heading" maxlength="160"></label><label>Строка для ученика<input id="studentLine" maxlength="180"></label><label>Инструкция<textarea id="directions" rows="2"></textarea></label><div class="bar"><button id="applyHead">Применить ко всем</button><button id="restoreHead">Сбросить</button></div><small>Изменения видны в выбранном варианте. Новая генерация заменит отредактированные задания и шапки.</small></div>
-<dialog id="editor"><form id="editForm"><h2 id="editorTitle"></h2><div id="graphic"></div><label>Текст задания<textarea id="promptText" rows="4"></textarea></label><label>Ответ и пояснение<textarea id="answerText" required rows="4"></textarea></label><small>Для изменения схемы замените задание целиком. Авторские правки не проверяются автоматически.</small><div class="bar"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div></form></dialog><div id="list"></div></article></main>
+<dialog id="editor"><form id="editForm"><h2 id="editorTitle"></h2><label class="ownChoice"><input id="ownQuestion" type="checkbox"> Написать свой вопрос и ответ</label><div id="graphic"></div><label>Текст задания<textarea id="promptText" rows="4"></textarea></label><label>Ответ и пояснение<textarea id="answerText" required rows="4"></textarea></label><small>Свой вопрос полностью заменяет исходный текст и схемы в этом варианте. Авторские правки не проверяются автоматически.</small><div class="bar"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div></form></dialog><div id="list"></div></article></main>
 <script>
 const $=id=>document.getElementById(id), sub=s=>s.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 // Coordinates are in SVG units. Each label is anchored by the bonded atom.
@@ -675,9 +678,9 @@ function identity(t){
  const pic=mode.value==='book'?t.pic:mode.value==='rx'?t.l:mode.value==='formula'?[t.structure]:null
  return pic?JSON.stringify(pic):t.q.trim().toLowerCase().replace(/\s+/g,' ')
 }
-function renderTask(t,i){
+function renderTask(t,i,custom){
  let q,a='',note
- if(mode.value==='book'){
+ if(custom){q='';note=''}else if(mode.value==='book'){
  q=t.q+(t.pic?draw(t.pic):'')
  a=t.key?draw(t.key):''
  note=t.a
@@ -689,7 +692,7 @@ function renderTask(t,i){
  q=draw([t.structure])
  note=t.name+' · '+sub(t.mol)+' · '+classes[t.k]+(t.k===21?' (один из возможных стереоизомеров)':'')
  }
- return '<details class="task"><summary><span class="num">'+(i+1)+'</span><div class="eq">'+q+'</div>'+(['rx','formula'].includes(mode.value)?'<div class="blank"></div>':'')+'<span class="show"></span></summary><div class="answer">'+a+'<p>'+note+'</p></div></details>'
+ return '<details class="task"><summary><span class="num">'+(i+1)+'</span><div class="eq">'+q+'</div>'+(!custom&&['rx','formula'].includes(mode.value)?'<div class="blank"></div>':'')+'<span class="show"></span></summary><div class="answer">'+a+'<p>'+note+'</p></div></details>'
 }
 function generate(){
  $('pdfStatus').textContent=''
@@ -772,7 +775,7 @@ function writingLines(prompt,answer){
 }
 function paint(i){
  const tasks=worksheets[i].tasks,box=$('v'+i).querySelector('.exercises')
- box.innerHTML=tasks.map(({task},j)=>'<div class="item">'+renderTask(task,j)+'<div class="actions" data-index="'+j+'"><button data-act="edit">Изменить</button><button data-act="replace" '+(spare.length?'':'disabled title="Все задания уже использованы"')+'>Заменить</button><button aria-label="Выше" data-act="up" '+(!j?'disabled':'')+'>↑</button><button aria-label="Ниже" data-act="down" '+(j===tasks.length-1?'disabled':'')+'>↓</button></div></div>').join('')
+ box.innerHTML=tasks.map(({task,custom},j)=>'<div class="item'+(custom?' custom':'')+'">'+renderTask(task,j,custom)+'<div class="actions" data-index="'+j+'"><button data-act="edit">Изменить</button><button data-act="replace" '+(spare.length?'':'disabled title="Все задания уже использованы"')+'>Заменить</button><button aria-label="Выше" data-act="up" '+(!j?'disabled':'')+'>↑</button><button aria-label="Ниже" data-act="down" '+(j===tasks.length-1?'disabled':'')+'>↓</button></div></div>').join('')
  box.querySelectorAll('.task').forEach((el,j)=>{
  const data=tasks[j],eq=el.querySelector('.eq'),q=document.createElement('span')
  q.className='wording'
@@ -790,7 +793,7 @@ function paint(i){
   el.parentElement.classList.add('chemical')
   el.parentElement.classList.toggle('structureSpace',!eq.querySelector('svg'))
  }
- if(prompt&&!el.querySelector('svg')&&!/→|допишите|запишите (?:уравнение|структурную формулу)/i.test(prompt)){
+ if(prompt&&!el.querySelector('svg')&&(data.custom||!/→|допишите|запишите (?:уравнение|структурную формулу)/i.test(prompt))){
  const area=document.createElement('div')
  area.className='writing'
  const lines=writingLines(prompt,el.querySelector('.answer p').textContent.trim())
@@ -803,7 +806,22 @@ function paint(i){
  })
  rows=[...document.querySelectorAll('.task')]
 }
-let editIndex=0
+let editIndex=0,drafts
+function showDraft(){
+ const own=$('ownQuestion').checked
+ const draft=drafts[Number(own)]
+ $('graphic').hidden=own
+ $('promptText').value=draft.q
+ $('answerText').value=draft.a
+ $('promptText').setCustomValidity('')
+ $('answerText').setCustomValidity('')
+}
+$('ownQuestion').onchange=()=>{
+ const own=$('ownQuestion').checked
+ drafts[Number(!own)]={q:$('promptText').value,a:$('answerText').value}
+ showDraft();$('promptText').focus()
+}
+
 $('list').onclick=e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
@@ -814,9 +832,14 @@ $('list').onclick=e=>{
  $('promptText').setCustomValidity('')
  const el=b.closest('.item')
  $('editorTitle').textContent='Вариант '+(active+1)+' · Задание '+(j+1)
- $('graphic').replaceChildren(...[...el.querySelectorAll('.eq svg,.answer svg')].map(svg=>svg.cloneNode(true)))
- $('promptText').value=el.querySelector('.wording').textContent.trim()
- $('answerText').value=el.querySelector('.answer p').textContent
+ const source=document.createElement('div')
+ source.innerHTML=renderTask(data.task,j,false)
+ $('graphic').replaceChildren(...source.querySelectorAll('svg'))
+ const original={q:source.querySelector('.eq').textContent.trim(),a:source.querySelector('.answer p').textContent}
+ const current={q:el.querySelector('.wording').textContent.trim(),a:el.querySelector('.answer p').textContent}
+ drafts=data.custom?[original,current]:[current,{q:'',a:''}]
+ $('ownQuestion').checked=!!data.custom
+ showDraft()
  $('editor').showModal();return
  }
  if(action==='replace'&&spare.length){
@@ -832,14 +855,17 @@ $('editForm').onsubmit=e=>{
  e.preventDefault()
  const q=$('promptText').value.trim(),a=$('answerText').value.trim()
  const el=$('v'+active).querySelectorAll('.task')[editIndex]
- if(!el.querySelector('.eq svg')){
- if(!q||spare.some(t=>!t.pic&&t.q?.trim().toLowerCase()===q.toLowerCase())||rows.some(other=>other!==el&&other.querySelector('.wording').textContent.trim().toLowerCase()===q.toLowerCase())){
+ const custom=$('ownQuestion').checked
+ if(!a){$('answerText').setCustomValidity('Введите ответ.');$('answerText').reportValidity();return}
+ if(custom||!$('graphic').querySelector('svg')){
+ if(!q||rows.some(other=>other!==el&&!other.querySelector('.eq svg')&&other.querySelector('.wording').textContent.trim().toLowerCase()===q.toLowerCase())){
  $('promptText').setCustomValidity('Введите непустое задание без повторов.');$('promptText').reportValidity();return
  }
  }
- Object.assign(worksheets[active].tasks[editIndex],{q,a})
+ Object.assign(worksheets[active].tasks[editIndex],{q,a,custom})
  $('editor').close();paint(active);update()
 }
+$('answerText').oninput=()=>$('answerText').setCustomValidity('')
 $('promptText').oninput=()=>$('promptText').setCustomValidity('')
 const visibleRows=()=>[...$('v'+active).querySelectorAll('.task')]
 function update(){
@@ -853,13 +879,13 @@ function buildKeys(){
  worksheets.forEach((v,i)=>{
  const list=$('v'+i).querySelector('.answerList')
  list.replaceChildren()
- v.tasks.forEach(({task:t,a},index)=>{
+ v.tasks.forEach(({task:t,a,custom},index)=>{
  const row=document.createElement('div')
  row.className='keyRow'
  const number=document.createElement('b')
  number.textContent=(index+1)+'.'
  const content=document.createElement('div')
- const parts=mode.value==='rx'?t.a:t.key||null
+ const parts=custom?null:mode.value==='rx'?t.a:t.key||null
  const arrow=parts?.findIndex(part=>part.arrow!==undefined)??-1
  if(arrow>=0){
  content.innerHTML=draw(parts.slice(arrow+1))
